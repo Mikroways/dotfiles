@@ -186,6 +186,19 @@ zsh test-updates.sh        # corre todos los tests
 zsh test-updates.sh -v     # verbose: muestra estado de archivos y log en cada test
 ```
 
+`script/install` tiene su propio test, `test-install.sh`. Reemplaza `curl` por un
+doble y corre el install sobre una copia del repo y un `HOME` temporal, sin red.
+Verifica que una descarga opcional que falla (los diccionarios de vim) avisa y no
+corta el install, y que la descarga obligatoria (vim-plug) sí lo corta:
+
+```sh
+bash test-install.sh       # corre todos los tests
+bash test-install.sh -v    # verbose: muestra la salida del install en cada caso
+```
+
+Ambos corren en cada PR a `master` con GitHub Actions
+([`.github/workflows/test.yml`](.github/workflows/test.yml)): un job por test.
+
 ## Sobre vim
 
 Dejamos algunos [tips sobre vim que hemos configurado con estos

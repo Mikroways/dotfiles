@@ -1,0 +1,31 @@
+---
+name: Tests
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: test-install.sh
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+      - name: Run test-install.sh
+        run: bash test-install.sh
+
+  updates:
+    name: test-updates.sh
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+      - name: Install zsh
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+      - name: Run test-updates.sh
+        run: zsh test-updates.sh
