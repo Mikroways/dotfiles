@@ -196,6 +196,9 @@ bash test-install.sh       # corre todos los tests
 bash test-install.sh -v    # verbose: muestra la salida del install en cada caso
 ```
 
+Ambos corren en cada PR a `master` con GitHub Actions
+([`.github/workflows/test.yml`](.github/workflows/test.yml)): un job por test.
+
 ## Sobre vim
 
 Dejamos algunos [tips sobre vim que hemos configurado con estos
