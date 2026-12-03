@@ -38,12 +38,25 @@ ln -fs "$DIR/ssh/config" "$HOME/.ssh/config"
 curl -sfLo "$HOME/.vim/autoload/plug.vim" --create-dirs \
   --retry 3 --max-time 30 \
   https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-# Install vim spell check es
+# Install vim spell check es. Es opcional: el corrector de ortografía de vim no
+# hace falta para trabajar, y ftp.nluug.nl no responde desde todas las redes (la
+# de producción de un cliente corta la conexión con curl rc=35). Si una descarga
+# falla, avisa y sigue: ni el install ni los archivos ya instalados se tocan.
+spell_failed=()
 for i in es.latin1.spl es.latin1.sug es.utf-8.spl es.utf-8.sug; do
-  curl -sfLo "$HOME/.vim/spell/$i" --create-dirs \
-    --retry 3 --max-time 30 \
-    "https://ftp.nluug.nl/pub/vim/runtime/spell/$i"
+  mkdir -p "$HOME/.vim/spell"
+  tmp=$(mktemp "$HOME/.vim/spell/.$i.XXXXXX")
+  if curl -sfLo "$tmp" --retry 3 --max-time 30 \
+    "https://ftp.nluug.nl/pub/vim/runtime/spell/$i"; then
+    mv "$tmp" "$HOME/.vim/spell/$i"
+  else
+    rm -f "$tmp"
+    spell_failed+=("$i")
+  fi
 done
+if [ "${#spell_failed[@]}" -gt 0 ]; then
+  echo "  ⚠️  Se omitió la descarga de los diccionarios de vim (${spell_failed[*]}): ftp.nluug.nl no respondió. Repetir el install cuando haya red."
+fi
 # Install vim plugins (solo con terminal interactiva; en background vim falla)
 if [ -t 0 ] && [ -t 1 ]; then
   vim +PlugClean +PlugUpdate +qall
