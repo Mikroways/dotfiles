@@ -649,6 +649,51 @@ fi
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+section "TEST 16: Después del pull se ejecuta scripts/install.sh"
+# ══════════════════════════════════════════════════════════════════════════════
+# Algunas tools tienen el instalador en scripts/install.sh, no en install.sh
+# ni en script/install.
+
+reset_env "scriptsdir con scripts/install.sh y un update"
+REPO_SCRIPTSDIR="${TMPDIR_TEST}/fake-repos/scriptsdir"
+BARE_SCRIPTSDIR="${TMPDIR_TEST}/bare-scriptsdir.git"
+SCRIPTSDIR_MARK="${TMPDIR_TEST}/scriptsdir-installed"
+mkdir -p "$REPO_SCRIPTSDIR/scripts"
+git -C "$REPO_SCRIPTSDIR" init -b main -q
+printf '#!/bin/sh\ntouch "%s"\n' "$SCRIPTSDIR_MARK" > "$REPO_SCRIPTSDIR/scripts/install.sh"
+chmod +x "$REPO_SCRIPTSDIR/scripts/install.sh"
+git -C "$REPO_SCRIPTSDIR" add scripts/install.sh
+git -C "$REPO_SCRIPTSDIR" commit -m "v1" -q
+git clone --bare -q "$REPO_SCRIPTSDIR" "$BARE_SCRIPTSDIR"
+git -C "$REPO_SCRIPTSDIR" remote add origin "$BARE_SCRIPTSDIR"
+git -C "$REPO_SCRIPTSDIR" fetch -q
+git -C "$REPO_SCRIPTSDIR" branch -q --set-upstream-to=origin/main main
+tmp="${TMPDIR_TEST}/tmp-push-scriptsdir"
+git clone --local -q "$BARE_SCRIPTSDIR" "$tmp" 2>/dev/null
+git -C "$tmp" commit --allow-empty -m "v2" -q
+git -C "$tmp" push -q origin main 2>/dev/null
+rm -rf "$tmp"
+WATCHED_DIRS=("$REPO_SCRIPTSDIR")
+
+run_upgrade
+if [[ "$(git -C "$REPO_SCRIPTSDIR" log -1 --format=%s)" == "v2" ]]; then
+  pass "El repo se actualizó"
+else
+  fail "El repo no se actualizó: $(git -C "$REPO_SCRIPTSDIR" log -1 --format=%s)"
+fi
+if [[ -f "$SCRIPTSDIR_MARK" ]]; then
+  pass "Se ejecutó scripts/install.sh"
+else
+  fail "No se ejecutó scripts/install.sh"
+fi
+if grep -q "Running scripts/install.sh" "$LOG"; then
+  pass "El log dice que corrió scripts/install.sh"
+else
+  fail "El log no menciona scripts/install.sh"
+fi
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 echo "\n${BOLD}$(printf '─%.0s' {1..50})${NC}"
 echo "Resultados: ${GREEN}${BOLD}${PASS} PASS${NC}  ${RED}${BOLD}${FAIL} FAIL${NC}"
 echo "${BOLD}$(printf '─%.0s' {1..50})${NC}"
