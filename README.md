@@ -150,6 +150,11 @@ notifica al inicio de la **próxima** sesión de terminal.
   reportado en `.warn` hasta que la cargues. Si corrés `mw-tools-upgrade`
   manualmente y la autenticación falla, te ofrece correr `ssh-add` y reintentar
   en el momento.
+* **Script de post-update**: después del `git pull`, se ejecuta el primer
+  script de esta lista que existe y es ejecutable: `script/install`,
+  `install.sh` o `scripts/install.sh` (`MW_POST_UPDATE_SCRIPTS`). El script
+  tiene que ser idempotente y no dejar cambios en el repo: un repo con cambios
+  locales no se actualiza más.
 * **Notificaciones diferidas**: los avisos se muestran al abrir la siguiente
   terminal, no mientras el chequeo corre en background. Hay dos tipos:
   * **Problemas** (`.warn`): cambios locales sin commitear, repo en rama no

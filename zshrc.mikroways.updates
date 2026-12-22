@@ -2,8 +2,9 @@
 MW_TOOLS_DIR=$HOME/.mikroways/tools
 WATCHED_DIRS=(${(f)"$(find $HOME/.mikroways -type d -name .git -exec dirname {} \;)"})
 
-# Scripts de post-update a buscar en cada repo (se ejecuta el primero que exista y sea ejecutable)
-MW_POST_UPDATE_SCRIPTS=(script/install install.sh)
+# Scripts de post-update a buscar en cada repo (se ejecuta el primero que exista y sea ejecutable).
+# Algunas tools tienen el instalador en scripts/install.sh.
+MW_POST_UPDATE_SCRIPTS=(script/install install.sh scripts/install.sh)
 
 # Last check timestamp file
 GIT_UPDATE_CHECK_FILE="${HOME}/.mw-tools-upgrade.lock"
