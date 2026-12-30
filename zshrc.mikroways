@@ -45,6 +45,11 @@ export MW_BOOTSTRAP_ROOT="$HOME/.mikroways/tools/mw-bootstrap"
 [[ -x $MW_BOOTSTRAP_ROOT/bin/mw-bootstrap ]] && export PATH="$MW_BOOTSTRAP_ROOT/bin:$PATH" && \
   fpath=($MW_BOOTSTRAP_ROOT/shell-completion/zsh $fpath)
 
+# Enable mw ssh shared (mw-ssh-dss)
+export MW_SSH_SHARED_ROOT="$HOME/.mikroways/tools/mw-ssh-shared"
+[[ -x $MW_SSH_SHARED_ROOT/bin/mw-ssh-dss ]] && export PATH="$MW_SSH_SHARED_ROOT/bin:$PATH" && \
+  fpath=($MW_SSH_SHARED_ROOT/completions $fpath)
+
 # Enable mw skills (Claude Code + gemini-cli)
 # Las skills viven en ~/.mikroways/tools/mw-skills/skills/ o en los repos que
 # lista su archivo SKILLS, con sparse clones bajo sources/. Si una está en los

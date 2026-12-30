@@ -201,7 +201,14 @@ bash test-install.sh       # corre todos los tests
 bash test-install.sh -v    # verbose: muestra la salida del install en cada caso
 ```
 
-Ambos corren en cada PR a `master` con GitHub Actions
+El bloque de `mw-ssh-shared` en `zshrc.mikroways` está cubierto por
+`test-zshrc.sh`. Usa un `HOME` temporal y un clon de mentira, sin red:
+
+```sh
+zsh test-zshrc.sh
+```
+
+Los tres corren en cada PR a `master` con GitHub Actions
 ([`.github/workflows/test.yml`](.github/workflows/test.yml)): un job por test.
 
 ## Sobre vim
